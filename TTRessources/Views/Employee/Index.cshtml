@@ -1,0 +1,268 @@
+﻿@using TTRessources.Models
+@model List<EmployeeModel>
+
+<!--Bootstrap 5.0.2 (CSS) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- jQuery (si bootstrap-select est utilisé) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- bootstrap-select -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/css/bootstrap-select.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/js/bootstrap-select.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<body style="background-color: #183666;">
+    <style>
+
+        #loader {
+            display: none;
+            position: fixed; /* Permet de garder le loader centré */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8); /* Fond blanc transparent */
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1050; /* Assure que le loader est au-dessus du reste */
+        }
+
+            /* Ajout de l'animation */
+            #loader i {
+                font-size: 3rem;
+                color: #0099cc;
+                display: block;
+                animation: spin 1s linear infinite;
+            }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #main-container {
+            width: 600px;
+            margin: 150px auto;
+        }
+
+
+        .panel-heading {
+            padding: 0px;
+        }
+
+        .panel {
+            border: 1px solid #ddd !important; /* Ajoute une bordure autour des panels */
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1); /* Ajoute une légère ombre */
+            padding: 15px;
+            background-color: white;
+            margin-bottom: 30px !important; /* Ajoute un espace entre les panels */
+        }
+
+        .panel-body {
+            padding: 15px !important;
+        }
+
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #eeeeee; /* Gris clair */
+        }
+
+        .table-striped tbody tr:nth-of-type(even) {
+            background-color: #ffffff; /* Blanc */
+        }
+
+        .table-bordered {
+            border: 2px solid #000000; /* Bordure extérieure */
+        }
+
+            .table-bordered th, .table-bordered td {
+                border: 1px solid #cccccc; /* Bordures internes */
+                padding: 8px;
+                text-align: center;
+            }
+
+
+        html, body {
+            overflow-x: hidden; /* Empêche le scroll horizontal */
+            overflow-y: hidden; 
+        }
+
+        .dataTables_filter {
+            margin-bottom: 15px !important; /* Ajoute de l'espace sous la barre de recherche */
+        }
+
+     
+    </style>
+
+    <nav class="navbar-default" style="height:50px;background-color: white;">
+        <div style="padding-left: 15px">
+            <!-- Brand and toggle get grouped for better mobile display -->
+            <div class="navbar-header" style="padding-top:5px; padding-bottom: 4px;">
+
+                <a href="@Url.Action("Index", "Home")"> <img alt="TetraTech" src="~/Content/img/logoNew3e.jpg"></a>
+
+            </div>
+
+        </div><!-- /.container-fluid -->
+    </nav>
+    <br />
+    <div class="row">
+        <div class="col-sm-12" style="margin-top: -17px; width: 99%;">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="panel" style="border-radius: 10px; border: 2px solid #183666; background-color: white; padding: 10px; margin-left: 10px; height: 90px;">
+                        <div class="panel-body">
+                            <ul class="list-inline">
+                                <li style="display: inline;">
+                                    <a style="color:#183666;" href="@Url.Action("Index", "Home")">TTRessources</a> /
+                                    <a style="color:#183666; font-weight: bold" href="@Url.Action("Index", "Home")#collapseThree">Mon occupation</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-8">
+                    <div class="panel" style="border-radius: 10px; border: 2px solid #0099cc; background-color: white; padding: 10px; height: 90px;">
+                        <div class="panel-body">
+                            <ul class="list-inline">
+                                <li>&bull;&nbsp;<a style="color: #183666; font-weight: bold" href="@Url.Action("Index", "Employee", new { userNumber = ViewBag.UserNumber, userName = ViewBag.UserName })">Liste des tâches employé</a></li>
+
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid" style="height: 200vh; width: 99%; padding-left: 15px; background-color: white; border-radius: 10px; margin-top: -23px; ">
+        <div class="main">
+            <div>
+                <div class="row">
+                    <div class="col-lg-12" style="margin-top: -20px;">
+                        <div class="mt-4 text-white rounded;" style=" background-color: white;">
+                            <div class="row">
+                                <div class="row">
+                                    <div style="color:darkblue">
+                                        <h3>Liste des tâches pour @ViewBag.UserName</h3>
+                                    </div>
+                                </div>
+                                <br />
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div style="margin-top: 30px; ">
+                                            <table id="assignmentsTable" class="table table-striped table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th><input type="text" class="column_search" placeholder="Rechercher Projet"></th>
+                                                        <th><input type="text" class="column_search" placeholder="Rechercher Tâche"></th>
+                                                        <th><input type="text" class="column_search" placeholder="Rechercher Date Début"></th>
+                                                        <th><input type="text" class="column_search" placeholder="Rechercher Date Fin"></th>
+                                                        <th></th>
+                                                        <th></th>
+                                                        <th></th>
+                                                        <th></th>
+                                                        <th><input type="text" class="column_search" placeholder="Rechercher Statut"></th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Projet</th>
+                                                        <th>Tâche</th>
+                                                        <th>Date de début</th>
+                                                        <th>Date de fin</th>
+                                                        <th>Heures budgétées</th>
+                                                        <th>Heures planifiées</th>
+                                                        <th>Heures cumulées</th>
+                                                        <th>HPC</th>
+                                                        <th>Statut</th>
+                                                    </tr>
+
+                                                </thead>
+
+                                                <tbody>
+                                                    @foreach (var item in Model)
+                                                    {
+                                                    <tr>
+                                                        <td>@item.descriptionProjet</td>
+                                                        <td>@item.descriptionTache</td>
+                                                        <td>@item.start_date.ToShortDateString()</td>
+                                                        <td>@item.end_date.ToShortDateString()</td>
+                                                        <td>@item.budget_de_base</td>
+                                                        <td>@item.budget_actuel</td>
+                                                        <td>@item.cumul</td>
+                                                        <td>@item.HPC</td>
+                                                        <td>@item.statut_Approuve</td>
+
+                                                    </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+
+                                </div> @*}
+                                                else
+                                                {
+                                    <div class="panel-body" style="color: red; font-size: initial;">
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <br />
+                                                <h4>Accès restreint. Veuillez contacter un administrateur si vous avez besoin d'un accès.</h4>
+                                            </div>
+                                        </div>
+                                    </div>}*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+        </div>
+    </div>
+
+
+
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#assignmentsTable').DataTable({
+                pageResize: true,
+                pageLength: 10,
+                select: true,
+                scrollX: true,
+                scrollY: $(window).height() <= 722 ? $(window).height() / 3.5 : $(window).height() / 2,
+                scrollCollapse: true,
+                autoWidth: false,
+                fixedHeader: true,
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/9dcbecd42ad/i18n/French.json",
+                    select: {
+                        rows: "Lignes sélectionnées"
+                    }
+                }
+            });
+
+            // Fonction de recherche individuelle pour chaque colonne
+            $('.column_search').on('keyup change', function () {
+                var colIndex = $(this).parent().index(); // Récupère l'index de la colonne
+                table.column(colIndex).search(this.value).draw();
+            });
+        });
+    </script>
+
+
+
+
+</body>
+
+

@@ -1,0 +1,2765 @@
+﻿@using System.Globalization
+@model TTRessources.Models.TTRessourceViewModel
+
+
+<!--Bootstrap 5.0.2 (CSS) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- jQuery (si bootstrap-select est utilisé) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<!-- bootstrap-select -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/css/bootstrap-select.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.9/dist/js/bootstrap-select.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+<!-- Select2 CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
+
+
+<body style="background-color: #183666;">
+    <style>
+
+        #main-container {
+            width: 600px;
+            margin: 150px auto;
+        }
+
+
+        .panel-heading {
+            padding: 0px;
+        }
+
+        .panel {
+            border: 1px solid #ddd !important; /* Ajoute une bordure autour des panels */
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1); /* Ajoute une légère ombre */
+            padding: 15px;
+            background-color: white;
+            margin-bottom: 30px !important; /* Ajoute un espace entre les panels */
+        }
+
+        .panel-body {
+            padding: 15px !important;
+        }
+
+
+        /* Espacement correct pour les boutons Modifier/Supprimer */
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Supprime le défilement principal de la page */
+
+        html, body {
+            overflow-x: auto;
+            overflow-y: auto;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Permet le défilement uniquement dans le tableau */
+        .table-container {
+            width: 100%;
+            max-height: 700px; /* Hauteur ajustée */
+            overflow-y: auto;
+            overflow-x: auto; /* Ajoute un défilement vertical UNIQUEMENT pour le tableau */
+            border: 1px solid #ccc; /* Ajoute une bordure */
+            background: white;
+        }
+
+        /* Fixe l'en-tête du tableau */
+        #taskTable {
+            width: 100%;
+            border-collapse: collapse;
+            /*border-right: 2px solid #656364;*/ /* pour fixer bordure droite */
+            border: 2px solid #656364;
+        }
+
+
+            #taskTable thead {
+                position: sticky;
+                top: 0;
+                background: white;
+                z-index: 2;
+                /* border-bottom: 2px solid black;*/
+                /* position: relative;*/ /* obligatoire pour le ::after */
+            }
+
+                #taskTable thead th {
+                    position: sticky;
+                    top: 0;
+                    background-color: white;
+                    z-index: 3;
+                    /*border-bottom: 2px solid #656364;*/ /* ta couleur */
+                    box-shadow: inset 0 -2px 0 #656364;
+                }
+
+
+
+
+
+            /* Corrige la dernière ligne du tableau */
+            /*  #taskTable tbody tr:last-child {
+                    border-bottom: 2px solid black;
+                }*/
+
+            /* Améliore l'affichage des bordures et des cellules */
+            #taskTable th, #taskTable td {
+                /*border: 1px solid #656364;*/
+                padding: 10px 12px;
+                text-align: left;
+                /* border-right: 2px solid #656364;
+                    border-left: 2px solid #656364;*/
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+        /* Applique un alignement à gauche */
+        .left-align {
+            margin-left: 0;
+            margin-right: auto;
+            text-align: left;
+            width: 100%;
+        }
+
+        /* Ajoute un espace sous le champ `<select>` */
+        .spacing-bottom {
+            margin-bottom: 5px; /* Ajuste selon ton besoin */
+        }
+
+        /* Ajuste aussi l'espacement global du formulaire */
+        .form-group {
+            padding-bottom: 10px;
+        }
+
+        /* Ajoute un espace sous le `<label>` */
+        .spacing-label {
+            display: block; /* Assure que le label est bien séparé du `<select>` */
+            margin-bottom: 8px; /* Ajuste l’espace sous le label */
+            font-weight: bold;
+        }
+
+
+        .col-week {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .project-bar-container {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 15px;
+            padding-bottom: 10px;
+        }
+
+        /* Largeur du bloc select2 (plus large) */
+        /* Largeur plus grande du bloc contenant le select2 */
+        .project-col.wide-select {
+            min-width: 500px; /* Tu peux tester 600px, 700px, etc. selon ton goût */
+            max-width: 100%;
+            flex: 1 1 auto;
+        }
+
+
+        /* Permet au select2 d’avoir la largeur du parent */
+        .select2-container {
+            width: 100% !important;
+        }
+
+        /* Hauteur cohérente avec les inputs normaux */
+        .select2-selection--single {
+            height: 38px !important;
+            line-height: 38px !important;
+            padding-left: 8px;
+        }
+
+        .select2-results__options {
+            /* max-height: 500px !important; */ /* Augmente la hauteur visible (par défaut c’est ~200px) */
+            max-height: none !important;
+            padding: 0;
+        }
+
+        .employee-name {
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* Crée un scroll indépendant par optgroup (on le ciblera via JS) */
+        .select2-results__group-scroll {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Groupe sticky */
+        .select2-results__group {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #fff;
+            padding: 8px 10px;
+            font-weight: bold;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .select2-scroll-wrapper {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            border: 1px solid #ccc;
+            padding: 4px;
+        }
+
+        /* Conteneur principal forcé */
+        .select2-results {
+            max-height: 500px !important;
+            overflow-y: auto !important;
+        }
+
+        /*  #taskTable th {
+                font-size: 12px;
+                font-weight: bold;
+            }*/
+
+        /* Tâche en-têtes */
+        .fixed-col-300 {
+            width: 100px;
+            min-width: 100px;
+            max-width: 100px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold;
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Employé en-têtes */
+        .fixed-col-400 {
+            width: 120px;
+            min-width: 120px;
+            max-width: 120px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Heures reportées en-têtes */
+        .fixed-col-305 {
+            width: 75px;
+            min-width: 75px;
+            max-width: 75px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold;
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Dates en-têtes */
+        .fixed-col-500 {
+            width: 65px;
+            min-width: 65px;
+            max-width: 65px;
+            /*text-align: center;*/ /* Centre le texte*/
+            white-space: nowrap;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+
+        /* Heures budgétées en-têtes */
+        .fixed-col-600 {
+            width: 85px;
+            min-width: 85px;
+            max-width: 85px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Heures planifiées en-têtes */
+        .fixed-col-700 {
+            width: 80px;
+            min-width: 80px;
+            max-width: 80px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold;
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Heures cumulées en-têtes */
+        .fixed-col-800 {
+            width: 79px;
+            min-width: 79px;
+            max-width: 79px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold;
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* HPC en-têtes */
+        .fixed-col-900 {
+            width: 80px;
+            min-width: 80px;
+            max-width: 80px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold;
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+
+        /* Actions en-têtes */
+        .fixed-col-950 {
+            width: 120px;
+            min-width: 120px;
+            max-width: 120px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 12px; /* Taille de police */
+            font-family: 'Segoe UI', sans-serif; /* Famille de police */
+            font-weight: bold;
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+        /**********************************************************************************************************************/
+        /* Tâche */
+        .fixed-col-200 {
+            width: 110px;
+            min-width: 110px;
+            max-width: 110px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Employé */
+        .fixed-col-150 {
+            width: 120px;
+            min-width: 120px;
+            max-width: 120px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* heures reportées*/
+        .fixed-col-205 {
+            width: 75px;
+            min-width: 75px;
+            max-width: 75px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Dates */
+        .fixed-col-80 {
+            width: 65px;
+            min-width: 65px;
+            max-width: 65px;
+            text-align: center; /* Centre le texte*/
+            white-space: nowrap;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+
+        /* Heures budgétées */
+        .fixed-col-70 {
+            width: 85px;
+            min-width: 85px;
+            max-width: 85px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* Heures planifiées */
+        .fixed-col-83 {
+            width: 80px;
+            min-width: 80px;
+            max-width: 80px;
+            padding: 6px 8px;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+            display: table-cell;
+        }
+
+        /* Heures cumulées */
+        .fixed-col-60 {
+            width: 79px;
+            min-width: 79px;
+            max-width: 79px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+        /* HPC */
+        .fixed-col-40 {
+            width: 80px;
+            min-width: 80px;
+            max-width: 80px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            font-size: 15px; /* Taille de police */
+            font-family: 'Calibri'; /* Famille de police */
+            font-weight: 500; /* Épaisseur (400 = normal, 500 = semi-bold) */
+            color: #333; /* Couleur du texte */
+            vertical-align: middle; /* Centre verticalement le contenu */
+            padding: 6px 8px; /* Ajuste l’espacement interne */
+        }
+
+
+        /* Actions */
+        .fixed-col-100 {
+            width: 120px;
+            min-width: 120px;
+            max-width: 120px;
+            padding: 6px 8px;
+            vertical-align: middle;
+            /* box-sizing: border-box;*/
+            /*border: none !important;*/ /* Supprime toute bordure */
+            /* border-top-color: #656364 !important;*/
+            border-right: none !important; /* On laisse le tableau gérer */
+            border-left: none !important; /* On laisse le tableau gérer */
+        }
+
+        /* taille des images modifier - annuler - supprimer - ajouter */
+        .btn-icon-xs {
+            padding: 0;
+            font-size: 12px;
+            height: 26px;
+            width: 20px;
+            /*display: flex;*/
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .tooltip-inner {
+            background-color: white !important;
+            color: black !important;
+            font-size: 13px;
+            border: 1px solid #ccc;
+        }
+
+        .tooltip.bs-tooltip-top .tooltip-arrow::before,
+        .tooltip.bs-tooltip-bottom .tooltip-arrow::before,
+        .tooltip.bs-tooltip-start .tooltip-arrow::before,
+        .tooltip.bs-tooltip-end .tooltip-arrow::before {
+            border-top-color: white !important;
+            border-bottom-color: white !important;
+            border-left-color: white !important;
+            border-right-color: white !important;
+        }
+
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .legend-box {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            vertical-align: middle;
+            border: 1px solid #999;
+        }
+
+        .btn-icon-xs.no-pointer {
+            cursor: default !important;
+        }
+
+        #replaceEmployeeModal .form-label {
+            margin-bottom: 2px;
+        }
+
+        #replaceEmployeeModal .form-control,
+        #replaceEmployeeModal select {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-approved {
+            background-color: #2A6CFA;
+            color: white;
+            border: none;
+        }
+
+        .btn-unplanned {
+            background-color: #FFE239;
+            color: black;
+            border: none;
+        }
+
+        .btn-pending {
+            background-color: #F50109;
+            color: white;
+            border: none;
+        }
+
+        .highlight-employee {
+            background-color: #fff3cd !important;
+            transition: background-color 1s ease;
+        }
+
+        .highlight-new {
+            background-color: #d4edda !important; /* vert clair (Bootstrap success) */
+            transition: background-color 1s ease;
+        }
+
+        .highlight-old {
+            background-color: #fff3cd !important; /* jaune clair (Bootstrap warning) */
+            transition: background-color 1s ease;
+        }
+
+        .employee-name.disabled-click {
+            cursor: not-allowed !important;
+            text-decoration: none !important;
+            color: grey !important;
+        }
+
+
+    </style>
+    <nav class="navbar navbar-default" style="height:50px;background-color: white;">
+        <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+            <!-- Logo à gauche -->
+            <a href="@Url.Action("Index", "Home")">
+                <img alt="TetraTech" src="~/Content/img/logoNew3e.jpg">
+            </a>
+            <!-- Texte aligné à droite -->
+            <div class="fw-bold text-dark">
+                <h5 class="mb-0"><span>@ViewBag.UserName</span></h5>
+            </div>
+        </div>
+    </nav>
+
+    <br />
+
+    <div class="container-fluid" style="height:  @(ViewBag.isAllowedToPagePlanification ? "200vh" : "30vh") ; width: 99%; padding-left: 15px; background-color: white; border-radius: 10px; margin-top: -15px; ">
+        <div class="main">
+            <div>
+                <div class="row">
+                    <div class="col-sm-12" style="margin-top: -17px; width: 99%;">
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="panel" style="border-radius: 10px; border: 2px solid #183666; background-color: #f3f4f5; padding: 10px; margin-left: 10px; height: 90px; margin-top: 30px; ">
+                                    <div class="panel-body">
+                                        <ul class="list-inline">
+                                            <li style="display: inline;">
+                                                <a style="color:#183666;" href="@Url.Action("Index", "Home")">TTRessources</a> /
+                                                <a style="color:#183666; font-weight: bold" href="@Url.Action("Index", "Home")#collapseOne">Planification</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-8">
+                                <div class="panel equal-height" style="border-radius: 10px; border: 2px solid #0099cc; background-color: #f3f4f5; padding: 10px; height: 90px; margin-top: 30px; ">
+                                    <div class="panel-body">
+                                        <ul class="list-inline">
+                                            <li>&bull;&nbsp;<a style="color: #183666; " href="#">Offres de services / opportunités</a></li>
+                                            <li>
+                                                &bull;&nbsp;
+                                                <a href="@Url.Action("Index", "Projets")" style="color: #183666; font-weight: bold">Projets en cours</a>
+
+                                            </li>
+
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (ViewBag.isAllowedToPagePlanification)
+                {
+                    <div class="row">
+                        <div class="col-lg-12 left-align" style="margin-top: 30px;">
+                            <div class="form-group d-flex align-items-center mb-3">
+                                <label class="fw-bold me-3">Calendrier :</label>
+
+                                <input type="checkbox" id="useWeeklyCalc" class="form-check-input me-2  d-none" />
+                                <label for="useWeeklyCalc" class="me-3 d-none">Utiliser le calcul par jour</label>
+
+                                <input type="date"
+                                       id="customStartDate"
+                                       class="form-control"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                       style="width: 200px;" />
+                            </div>
+
+
+                            <div class="project-bar-container d-flex align-items-end flex-wrap">
+                                <div class="form-group project-col wide-select me-3">
+                                    <label for="selectProject">Projet :</label>
+                                    <select id="selectProject" class="form-control select2">
+                                        <option value="">-- Sélectionnez un projet --</option>
+                                        <optgroup label="📁 Projets">
+                                            @foreach (var item in Model.Liste_Des_Projets)
+                                            {
+                                                <option value="@item.project_id"
+                                                        data-start="@Convert.ToDateTime(item.project_start_date).ToString("yyyy-MM-dd")"
+                                                        data-end="@Convert.ToDateTime(item.project_end_date).ToString("yyyy-MM-dd")"
+                                                        data-budget="@item.hrs_budget.Trim().Replace(",", ".")"
+                                                        data-restant="@item.heures_restant.Trim().Replace(",", ".")"
+                                                        data-cumulees="@item.hrs_itd.Trim().Replace(",", ".")"
+                                                        data-projetees="@item.hrs_projetees.Trim().Replace(",", ".")">
+                                                    @item.project_number - @item.project_desc
+                                                </option>
+
+
+
+
+                                            }
+                                        </optgroup>
+
+                                        <!-- Séparation des Opportunités -->
+                                        <optgroup label="🌟 Opportunités">
+                                            @foreach (var item in Model.Liste_Des_Opportunities)
+                                            {
+                                                <option value="@item.project_id"
+                                                        data-start="@Convert.ToDateTime(item.project_start_date).ToString("yyyy-MM-dd")"
+                                                        data-end="@Convert.ToDateTime(item.project_end_date).ToString("yyyy-MM-dd")"
+                                                        data-budget="@item.hrs_budget.Trim().Replace(",", ".")"
+                                                        data-restant="@item.heures_restant.Trim().Replace(",", ".")"
+                                                        data-cumulees="@item.hrs_itd.Trim().Replace(",", ".")"
+                                                        data-projetees="@item.hrs_projetees.Trim().Replace(",", ".")">
+                                                    @item.project_number - @item.project_desc
+                                                </option>
+
+
+                                            }
+                                        </optgroup>
+
+                                    </select>
+                                </div>
+
+                                <div class="form-group me-2">
+                                    <label>Date de début</label>
+                                    <input type="text" class="form-control" id="startDate" readonly style="width: 140px;" />
+                                </div>
+
+                                <div class="form-group me-2">
+                                    <label>Date de fin</label>
+                                    <input type="text" class="form-control" id="endDate" readonly style="width: 140px;" />
+                                </div>
+
+                                <div class="form-group me-2">
+                                    <label>Heures budgétées</label>
+                                    <input type="text" class="form-control" id="budgetHours" readonly style="width: 140px;" />
+                                </div>
+
+                                <div class="form-group me-2">
+                                    <label>Heures projetées</label>
+                                    <input type="text" class="form-control" id="projectedHours" readonly style="width: 140px;" />
+                                </div>
+
+                                <div class="form-group me-2">
+                                    <label>Heures cumulées</label>
+                                    <input type="text" class="form-control" id="cumulativeHours" readonly style="width: 140px;" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label>HPC</label>
+                                    <input type="text" class="form-control" id="remainingHours" readonly style="width: 140px;" />
+                                </div>
+                            </div>
+
+                            <div class="table-container">
+                                <table id="taskTable" class="table table-bordered">
+                                    <thead>
+                                        <tr id="header-row">
+                                            <th class="col-task fixed-col-300">Tâche</th>
+                                            <th class="col-employe fixed-col-400">Employé</th>
+                                            <th class="col-reporte fixed-col-305">Heures reportées</th>
+                                            <!-- Les colonnes de dates seront insérées ici dynamiquement -->
+                                            <th class="col-budget fixed-col-600">Heures budgétées</th>
+                                            <th class="col-planifie fixed-col-700">Heures projetées</th>
+                                            <th class="col-cumule fixed-col-800">Heures cumulées</th>
+                                            <th class="col-hpc fixed-col-900">HPC</th>
+                                            <th class="col-actions fixed-col-950">Actions</th>
+                                        </tr>
+                                    </thead>
+
+
+                                    <tbody id="taskBody">
+                                        <!-- Les données seront ajoutées ici dynamiquement via AJAX -->
+                                        <tr id="loadingIndicator" style="display: none;">
+                                            <td colspan="23" class="text-center py-4">
+                                                <div class="spinner-border text-primary" role="status"></div>
+                                                <div class="mt-2 text-muted">Chargement des tâches...</div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="panel-body" style="color: red; font-size: initial;">
+                        <div class="form-group">
+                            <div class="col-sm-12">
+                                <h4 style="margin-left: 20px;">
+                                    Accès restreint. Veuillez contacter un administrateur si vous avez besoin d'un accès.
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour ajouter un nouveau employé -->
+    <div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-labelledby="addEmployeeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" style="margin-top: 10px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addEmployeeModalLabel">Ajouter un employé<span id="modalTaskName" class="ms-2"></span> </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body mb-0">
+                    <form id="addEmployeeForm">
+                        <input type="hidden" id="modalTaskId">
+                        <input type="hidden" id="modalProjectId">
+
+                        <div class="row mb-1" id="modal-disclaimer-add" style="display: none;">
+                            <div class="col text-danger fw-bold">
+                                La disponibilité est accessible pour la planification par ressources seulement.
+                            </div>
+                        </div>
+
+                        <div class="row mb-1 align-items-end">
+                            <div class="col">
+                                <label for="selectEmpNumberName" class="form-label">Nom de l'employé</label>
+                                <select id="selectEmpNumberName" class="form-select select2"></select>
+                            </div>
+                            <div class="col-auto text-center fw-bold">
+                                <span>OU</span>
+                            </div>
+                            <div class="col">
+                                <label for="selectEmpJobTitle" class="form-label">Titre d'emploi</label>
+                                <select id="selectEmpJobTitle" class="form-select select2"></select>
+                            </div>
+
+                            <div class="col-auto d-flex align-items-end">
+                                <button type="button" class="btn btn-info" id="btnCheckDisponibilities">Vérifier disponibilité</button>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 1px solid #ddd; margin: 6px 0;"></div>
+                        <div class="row fw-bold mb-1" id="modal-week-headers">
+                            <div id="modal-week-title" class="col-4">Dates par semaine</div>
+                            <div class="col-4">Disponibilités</div>
+                            <div class="col-4">Assignées</div>
+                        </div>
+                        <div class="row" id="modal-week-fields">
+                            <!-- dates + inputs injectés ici -->
+                        </div>
+                    </form>
+                    <div style="border-top: 1px solid #ddd; margin: 6px 0;"></div>
+                    <div class="row mb-1">
+                        <div class="col">
+                            <label for="addEmployeeComment" class="form-label">Commentaire</label>
+                            <textarea id="addEmployeeComment" class="form-control" rows="2" style="font-size: 0.875rem; padding: 4px;"></textarea>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" form="addEmployeeForm" class="btn btn-primary">💾 Ajouter</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour changer un employé -->
+    <div class="modal fade" id="replaceEmployeeModal" tabindex="-1" aria-labelledby="replaceEmployeeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" style="margin-top: 10px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Modifier / Remplacer l'employé : <span id="replaceTaskLabel" class="ms-2 fw-normal"></span> </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body mb-0">
+                    <form id="replaceEmployeeForm">
+                        <input type="hidden" id="replaceAssignementId" />
+                        <input type="hidden" id="replaceTaskName" />
+                        <input type="hidden" id="replaceEmployeeNumber" />
+                        <input type="hidden" id="replaceProjectId" />
+
+                        <div class="row mb-1" id="modal-disclaimer-replace" style="display: none;">
+                            <div class="col text-danger fw-bold">
+                                La disponibilité est accessible pour la planification par ressources seulement.
+                            </div>
+                        </div>
+
+                        <div class="row mb-1 align-items-end">
+                            <div class="col">
+                                <label class="form-label">Nouveau nom</label>
+                                <select id="replaceEmpNumberName" class="form-select select2"></select>
+                            </div>
+
+                            <div class="col-auto text-center fw-bold pb-1">
+                                <span>OU</span>
+                            </div>
+
+                            <div class="col">
+                                <label class="form-label">Nouveau titre</label>
+                                <select id="replaceEmpJobTitle" class="form-select select2"></select>
+                            </div>
+                            <div class="col-auto d-flex align-items-end">
+                                <button type="button" class="btn btn-info" id="btnCheckDisponibilitiesModify">Vérifier disponibilité</button>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 1px solid #ddd; margin: 6px 0;"></div>
+                        <div class="row fw-bold mb-2" id="modal-week-headers">
+                            <div id="modal-week-title-replace" class="col-4">Dates par semaine</div>
+                            <div class="col-4">Disponibilités</div>
+                            <div class="col-4">Assignées</div>
+                        </div>
+                        <div class="row" id="modal-week-fieldsModify">
+                            <!-- dates + inputs injectés ici -->
+                        </div>
+                    </form>
+                    <div style="border-top: 1px solid #ddd; margin: 6px 0;"></div>
+                    <div class="row mb-1">
+                        <div class="col">
+                            <label for="replaceComment" class="form-label">Commentaire</label>
+                            <textarea id="replaceComment" class="form-control" rows="2" style="font-size: 0.875rem; padding: 4px;"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" form="replaceEmployeeForm" class="btn btn-primary">💾 Sauvegarder</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour les commentaires -->
+    <div class="modal fade" id="commentModal" tabindex="-1" aria-labelledby="commentModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl" style="margin-top: 10px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Commentaires pour <span id="commentEmpName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="commentAssignId" />
+                    <input type="hidden" id="commentEmpNum" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Historique des commentaires</label>
+                        <textarea class="form-control" id="commentHistory" rows="6" readonly style="resize: none;"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nouveau commentaire</label>
+                        <textarea class="form-control" id="newCommentInput" rows="4" style="resize: none;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="saveCommentBtn">💾 Sauvegarder</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+
+
+        $(document).ready(function () {
+
+            /*const todayStr = new Date().toISOString().split('T')[0];*/
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0'); // les mois commencent à 0
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            $('#customStartDate').val(todayStr);
+
+
+            $('#useWeeklyCalc').on('change', refreshTaskTable);
+
+            $('#customStartDate').on('change', refreshTaskTable);
+
+            $('#selectProject').on('change', function () {
+                const selected = $(this).find('option:selected');
+
+                // Lire les attributs data-* avec bon format
+                const startDate = selected.data('start');
+                const endDate = selected.data('end');
+
+                const budget = parseFloat(selected.data('budget')?.toString().replace(',', '.')) || 0;
+                const restant = parseFloat(selected.data('restant')?.toString().replace(',', '.')) || 0;
+                const cumulees = parseFloat(selected.data('cumulees')?.toString().replace(',', '.')) || 0;
+                const projetees = parseFloat(selected.data('projetees')?.toString().replace(',', '.')) || 0;
+
+
+
+                // Afficher dans les champs
+                $('#startDate').val(startDate);
+                $('#endDate').val(endDate);
+                $('#budgetHours').val(formatHours(budget));
+                $('#remainingHours').val(formatHours(restant));
+                $('#cumulativeHours').val(formatHours(cumulees));
+                $('#projectedHours').val(formatHours(projetees));
+
+                // Comparaison et mise en rouge si HPC > Heures budgétées
+                //if (restant > budget) {
+                //    $('#remainingHours').css('color', 'red');
+                //} else {
+                //    $('#remainingHours').css('color', ''); // réinitialiser la couleur si ok
+                //}
+
+                // Comparaisons
+                const $remaining = $('#remainingHours');
+                const $cumulees = $('#cumulativeHours');
+                const $projetees = $('#projectedHours');
+
+                // Reset toutes les classes/couleurs
+                $remaining.css('color', '');
+                $cumulees.removeClass('text-danger');
+                $projetees.removeClass('text-danger');
+
+                // HPC (restant) en rouge si > budget
+                if (restant > budget) {
+                    $remaining.css('color', 'red');
+                }
+
+                // Cumul en rouge si > budget
+                if (cumulees > budget) {
+                    $cumulees.addClass('text-danger');
+                }
+
+                // Projetées en rouge si > budget
+                if (projetees > budget) {
+                    $projetees.addClass('text-danger');
+                }
+
+
+                // Charger les tâches
+                const projectId = selected.val();
+                const weekDates = generateWeekDates();
+
+                if (projectId) {
+                    loadTasks(projectId, weekDates);
+                }
+            });
+
+
+            $('#selectProject').select2({
+                placeholder: "Sélectionnez un projet ou une opportunité",
+                allowClear: true,
+                width: '100%'
+            }).on('select2:open', function () {
+                const $results = $('.select2-results__options');
+
+                // Fixer la hauteur globale du menu pour empêcher l'agrandissement
+                $('.select2-results').css({
+                    'max-height': '300px',
+                    'overflow-y': 'auto'
+                });
+
+                // Fonction pour regrouper les éléments avec scroll
+                function rebuildScrollGroups() {
+                    $results.find('.select2-scroll-wrapper').each(function () {
+                        $(this).children().unwrap();
+                    });
+
+                    const $optgroups = $results.find('.select2-results__group');
+
+                    $optgroups.each(function () {
+                        const $group = $(this);
+                        const $items = $group.nextUntil('.select2-results__group');
+
+                        const wrapper = $('<div class="select2-scroll-wrapper"></div>');
+                        $items.wrapAll(wrapper);
+                    });
+                }
+
+                // Initialisation + écoute sur recherche
+                setTimeout(() => {
+                    rebuildScrollGroups();
+
+                    $('.select2-search__field').off('input.projetSearch').on('input.projetSearch', function () {
+                        const term = $(this).val().trim().toLowerCase();
+
+                        if (term === '') {
+                            $results.find('li').show();
+                            rebuildScrollGroups(); // 🧼 Réinitialise l'affichage normal
+                        } else {
+                            $results.find('.select2-scroll-wrapper').each(function () {
+                                $(this).children().unwrap(); // 🔄 nettoie les anciens
+                            });
+
+                            const $groups = $results.find('.select2-results__group');
+
+                            $groups.each(function () {
+                                const $group = $(this);
+                                const $items = $group.nextUntil('.select2-results__group');
+                                let matchCount = 0;
+
+                                $items.each(function () {
+                                    const $item = $(this);
+                                    const match = $item.text().toLowerCase().includes(term);
+                                    $item.toggle(match);
+                                    if (match) matchCount++;
+                                });
+
+                                $group.toggle(matchCount > 0);
+                            });
+                        }
+                    });
+                }, 0);
+            });
+
+            $('#selectProject').on('select2:clear', function () {
+                $('#taskBody').html('<tr><td colspan="22" style="text-align:center;"></td></tr>');
+            });
+
+            $('#selectProject').on('change', refreshTaskTable);
+
+            // Chargement initial si une valeur est pré-sélectionnée
+            //const preSelected = $('#selectProject').val();
+
+            const preSelected = $('#selectProject').val() || localStorage.getItem('expandProjectId');
+            console.log("📦 Projet préchargé (select ou localStorage) :", preSelected);
+
+            const initialWeekDates = generateWeekDates();
+            updateHeaderDates(initialWeekDates);
+
+            //if (preSelected) {
+            //    loadTasks(preSelected, initialWeekDates);
+            //}
+
+            if (preSelected) {
+                $('#selectProject').val(preSelected).trigger('change');
+                localStorage.removeItem('expandProjectId');
+            }
+
+            $('#selectEmpNumberName, #selectEmpJobTitle').select2({
+                dropdownParent: $('#addEmployeeModal'),
+                placeholder: "Sélectionnez...",
+                width: '100%',
+                allowClear: true
+            });
+
+            let isResetting = false;
+
+            $('#selectEmpNumberName').on('change', function () {
+                if (isResetting) return;
+                isResetting = true;
+                $('#selectEmpJobTitle').val(null).trigger('change');
+                isResetting = false;
+            });
+
+            $('#selectEmpJobTitle').on('change', function () {
+                if (isResetting) return;
+                isResetting = true;
+                $('#selectEmpNumberName').val(null).trigger('change');
+                isResetting = false;
+            });
+
+            $('#replaceEmpNumberName, #replaceEmpJobTitle').select2({
+                dropdownParent: $('#replaceEmployeeModal'),
+                placeholder: "Sélectionnez...",
+                width: '100%',
+                allowClear: true
+            });
+
+            let isResettingReplace = false;
+
+            $('#replaceEmpNumberName').on('change', function () {
+                if (isResettingReplace) return;
+                isResettingReplace = true;
+                $('#replaceEmpJobTitle').val(null).trigger('change');
+                isResettingReplace = false;
+            });
+            $('#replaceEmpJobTitle').on('change', function () {
+                if (isResettingReplace) return;
+                isResettingReplace = true;
+                $('#replaceEmpNumberName').val(null).trigger('change');
+                isResettingReplace = false;
+            });
+
+        });
+
+
+        $(document).on('click', '.employee-name', function () {
+            const assignId = $(this).attr('data-assignement');
+            const taskName = $(this).data('task-name');
+            const taskid = $(this).closest('.employee-row').data('task');
+
+            const fullName = $(this).data('employee-name') || '';
+            const empName = fullName.replace(/\s*\(.*?\)\s*/g, '').trim();
+            const empNumber = $(this).data('employee-number');
+
+
+            console.log("✅ ouverture modal pour modification :\n");
+
+
+            // Injection dans le modal
+            $('#replaceAssignementId').val(assignId);
+            $('#replaceTaskName').val(taskName);
+            $('#currentEmployeeName').val(empName);
+            /*  $('#replacebaseHoraire').val('');*/
+            $('#replaceTaskLabel').text(`${empName} (tâche : ${taskName})`);
+
+            const weekDates = generateWeekDates();
+            const container = $('#modal-week-fieldsModify').empty();
+
+            const row = $(`.employee-row[data-assignement="${assignId}"]`);
+
+            const isApproved = parseInt($(this).data('approved')) === 1;
+            const cumul = parseFloat(row.find("td[data-cumul]").data("cumul")) || 0;
+            const hpc = parseFloat(row.find("td[data-hpc]").data("hpc")) || 0;
+            console.log("✅ hpc courant : " + hpc);
+
+            const employeeName = ($(this).data('employee-name') || "").toLowerCase();
+            const isInactifWithHpc = employeeName.includes('(inactif)') && hpc > 0;
+
+
+            const taskRow = row.prevAll(`.task-row[data-task="${taskid}"]`).first(); // remonte jusqu'à la bonne task
+            const projectId = taskRow.data('project');
+            $('#replaceProjectId').val(projectId);
+
+
+            console.log("✅ Données envoyées avant ajout :\n" +
+                "• taskid     : " + taskid + "\n" +
+                "• projectId envoyé        : " + projectId
+            );
+
+            weekDates.forEach(date => {
+                // On récupère bien la cellule correspondante
+                const cell = row.find(`.week-cell[data-date="${date}"]`);
+                const assignedValue = cell.text().trim() || 0;
+                const heureId = cell.attr('data-id') || '';
+
+                container.append(`
+                <div class="row mb-2 align-items-center">
+                    <div class="col-4">
+                        <span class="form-control-plaintext">${date}</span>
+                    </div>
+                    <div class="col-4">
+                        <input type="text" class="form-control week-info" data-date="${date}" data-id="${heureId}" readonly value="0">
+                    </div>
+                    <div class="col-4 d-flex align-items-center">
+                        <input type="number" class="form-control week-value me-2" data-date="${date}" value="${assignedValue}" min="0" step="any">
+                        <span>Heures</span>
+                    </div>
+                </div>
+                `);
+            });
+
+            // Chargement dynamique des listes
+            loadEmployeeSelectsModify(empNumber, taskid, projectId);
+            if ((isApproved || cumul > 0) && !isInactifWithHpc) {
+                $('#replaceEmpNumberName').prop('disabled', true);
+                $('#replaceEmpJobTitle').prop('disabled', true);
+            } else {
+                $('#replaceEmpNumberName').prop('disabled', false);
+                $('#replaceEmpJobTitle').prop('disabled', false);
+            }
+
+            // Vider le champ commentaire avant ouverture
+            $('#replaceComment').val('');
+
+
+            // Met à jour le titre "Dates par..."
+            const isWeekly = $('#useWeeklyCalc').is(':checked');
+            $('#modal-week-title-replace').text(isWeekly ? 'Dates par jour' : 'Dates par semaine');
+
+            const modal = new bootstrap.Modal(document.getElementById('replaceEmployeeModal'));
+            modal.show();
+        });
+
+
+        $('#btnCheckDisponibilities').on('click', function () {
+            const empNum = $('#selectEmpNumberName').val();
+            const jobTitleNum = $('#selectEmpJobTitle').val();
+
+            const selectedId = empNum || jobTitleNum;
+
+            if (!selectedId) {
+                alert("Veuillez sélectionner un employé OU un titre d'emploi. btnCheckDisponibilities");
+                return;
+            }
+            const isWeekly = $('#useWeeklyCalc').is(':checked');
+            const startDate = $('.week-value').first().data('date');
+
+            console.log("✅ Données envoyées avant ajou :\n" +
+                "• selectedId     : " + parseInt(selectedId) + "\n" +
+                "• startDate        : " + startDate + "\n" +
+                "• isWeekly : " + isWeekly
+
+            );
+
+            $.ajax({
+                url: '/Projets/GetDisponibilityEmp',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    empNum: parseInt(selectedId),
+                    startDate: startDate,
+                    isWeekly: isWeekly
+                }),
+                success: function (data) {
+                    data.forEach(entry => {
+
+                        //const baseHoraire = data[0].Sal_Basis ?? '';
+                        //$('#baseHoraire').val(baseHoraire);
+
+                        const { date, hrs_dispo } = entry;
+
+                        const $input = $(`.week-info[data-date="${date}"]`);
+
+                        $input.val(hrs_dispo);
+
+
+                    });
+                },
+                error: function () {
+                    alert("❌ Erreur lors de la récupération des disponibilités.");
+                }
+            });
+        });
+
+
+        $('#addEmployeeForm').on('submit', function (e) {
+            e.preventDefault();
+
+            const taskId = $('#modalTaskId').val();
+            const projectId = $('#modalProjectId').val();
+            const currentUserNumber = @Html.Raw(Json.Encode(ViewBag.UserNumber));
+            const currentUserName = @Html.Raw(Json.Encode(ViewBag.userName));
+
+            const empNum = $('#selectEmpNumberName').val();
+            const empName = $('#selectEmpNumberName option:selected').text().split('/')[0].trim();
+            const jobTitleNum = $('#selectEmpJobTitle').val();
+            const jobTitleName = $('#selectEmpJobTitle option:selected').text();
+
+            const empNumFinal = empNum || jobTitleNum;
+            const empNameFinal = empName || jobTitleName;
+            const comment = $('#addEmployeeComment').val();
+
+
+            if (!empNumFinal) {
+                alert("Veuillez sélectionner un employé OU un titre d'emploi.");
+                return;
+            }
+
+            const weekDates = generateWeekDates(); // ⚠️ utiliser la même fonction que ton tableau
+            const weeks = [];
+
+            $('#addEmployeeForm .week-value').each(function () {
+                const date = $(this).data('date');
+                const value = parseFloat($(this).val()) || 0;
+                weeks.push({ date, hours: value });
+            });
+
+            console.log("✅ Données envoyées avant nouveau ajout :\n" +
+                "• Numéro employé     : " + empNum + "\n" +
+                "• Nom employé        : " + empName + "\n" +
+                "• Numéro titre emploi     : " + jobTitleNum + "\n" +
+                "• Nom titre emploi        : " + jobTitleName + "\n" +
+                "• Numéro titre emploi final     : " + empNumFinal + "\n" +
+                "• Nom titre emploi  final       : " + jobTitleName + "\n" +
+                "• Utilisateur actuel : " + currentUserNumber + "\n" +
+                "• ID Projet          : " + projectId + "\n" +
+                "• ID Tâche           : " + taskId + "\n" +
+                "• Détails des semaines :", weeks
+            );
+
+            $.ajax({
+                url: '/Projets/AddEmployeeTasks',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    taskId,
+                    projectId,
+                    employeeNumber: empNumFinal,
+                    employeeName: empNameFinal,
+                    createdBy: currentUserNumber,
+                    currentUserName: currentUserName,
+                    AssignmentID: 0,
+                    ToReplace: false,
+                    comment: comment,
+                    weeks
+                }),
+                success: function (response) {
+                    if (!response.success) {
+                        alert("⚠ Une erreur est survenue.");
+                        return;
+                    }
+
+                    const assignId = response.assignementId;
+
+                    // ✅ Sauvegarde pour reload avec restauration du contexte
+                    localStorage.setItem('expandProjectId', projectId);
+                    localStorage.setItem('expandTaskId', taskId);
+                    localStorage.setItem('highlightNewAssignId', assignId);  // 🟩 ligne à surligner
+                    localStorage.setItem('isSameAssignement', 'false');      // 🔁 jamais le même (c’est un ajout)
+                    localStorage.setItem('scrollTop', window.scrollY);
+                    localStorage.setItem('forceTaskExpanded', 'true');
+
+                    const activeTab = $('.nav-tabs .nav-link.active').attr('id');
+                    if (activeTab) {
+                        localStorage.setItem('activeTabId', activeTab);
+                    }
+
+                    console.log("✅ Employé ajouté :", assignId);
+                    location.reload();
+                },
+                error: function () {
+                    alert("❌ Erreur lors de l'ajout !");
+                }
+            });
+        });
+
+
+        $('#btnCheckDisponibilitiesModify').on('click', function () {
+            const empNum = $('#replaceEmpNumberName').val();
+            const jobTitleNum = $('#replaceEmpJobTitle').val();
+
+            const selectedId = empNum || jobTitleNum;
+
+            if (!selectedId) {
+                alert("Veuillez sélectionner un employé OU un titre d'emploi. btnCheckDisponibilitiesModify");
+                return;
+            }
+            const isWeekly = $('#useWeeklyCalc').is(':checked');
+            const startDate = $('.week-value').first().data('date');
+
+            console.log("✅ Données envoyées avant ajou :\n" +
+                "• selectedId     : " + parseInt(selectedId) + "\n" +
+                "• startDate        : " + startDate + "\n" +
+                "• isWeekly : " + isWeekly
+
+            );
+
+            $.ajax({
+                url: '/Projets/GetDisponibilityEmp',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    empNum: parseInt(selectedId),
+                    startDate: startDate,
+                    isWeekly: isWeekly
+                }),
+                success: function (data) {
+                    data.forEach(entry => {
+
+                        //const baseHoraire = data[0].Sal_Basis ?? '';
+                        //$('#replacebaseHoraire').val(baseHoraire);
+
+                        const { date, hrs_dispo } = entry;
+
+                        const $input = $(`.week-info[data-date="${date}"]`);
+
+                        $input.val(hrs_dispo);
+
+                        const hrs = parseFloat(hrs_dispo) || 0;
+
+
+                    });
+                },
+                error: function () {
+                    alert("❌ Erreur lors de la récupération des disponibilités.");
+                }
+            });
+        });
+
+
+       $('#replaceEmployeeForm').on('submit', function (e) {
+    e.preventDefault();
+
+    const idAssignement = $('#replaceAssignementId').val();
+    const row = $(`.employee-row[data-assignement="${idAssignement}"]`);
+    const taskId = row.data("task");
+    const currentUser = @Html.Raw(Json.Encode(ViewBag.UserNumber));
+    const currentUserName = @Html.Raw(Json.Encode(ViewBag.userName));
+
+    const empNum = $('#replaceEmpNumberName').val();
+    const empName = $('#replaceEmpNumberName option:selected').text().split('/')[0].trim();
+    const jobTitleNum = $('#replaceEmpJobTitle').val();
+    const jobTitleName = $('#replaceEmpJobTitle option:selected').text();
+
+    const empNumFinal = empNum || jobTitleNum;
+    const empNameFinal = empNum ? empName : jobTitleName;
+
+    const projectId = $('#replaceProjectId').val();
+    const comment = $('#replaceComment').val();
+
+    if (!empNumFinal) {
+        alert("Veuillez sélectionner un nom OU un titre.");
+        return;
+    }
+
+    const weeks = [];
+           $('#replaceEmployeeForm .week-value').each(function () {
+               const date = $(this).data('date');
+               const value = parseFloat($(this).val()) || 0;
+               const heureId = $(`#replaceEmployeeForm .week-info[data-date="${date}"]`).attr("data-id") || null;
+               weeks.push({ date, hours: value, id: heureId });
+           });
+
+           console.log("🔄 Submit remplacement - données envoyées :");
+           console.log("• projectId :", projectId);
+           console.log("• taskId :", taskId);
+           console.log("• empNumFinal :", empNumFinal);
+           console.log("• weeks :", weeks);
+
+           $.ajax({
+               url: '/Projets/AddEmployeeTasks',
+               type: 'POST',
+               contentType: 'application/json',
+               data: JSON.stringify({
+                   taskId,
+                   projectId,
+                   employeeNumber: empNumFinal,
+                   employeeName: empNameFinal,
+                   createdBy: currentUser,
+                   currentUserName: currentUserName,
+                   assignementID: idAssignement,
+                   ToReplace: true,
+                   comment,
+                   weeks
+               }),
+               success: function (response) {
+                   if (!response.success) {
+                       alert("⚠ Une erreur est survenue.");
+                       return;
+                   }
+
+                   // ✅ Rechargement automatique quel que soit le cas
+                   console.log("✅ Réponse du remplacement :");
+                   console.log("• assignementId (new) :", response.assignementId);
+                   console.log("• assignementId (old) :", idAssignement);
+
+                   const assignOld = parseInt(idAssignement);
+                   const assignNew = parseInt(response.assignementId);
+                   const isSameAssign = assignOld === assignNew;
+
+                   localStorage.setItem('expandProjectId', projectId);
+                   localStorage.setItem('expandTaskId', taskId);
+                   localStorage.setItem('highlightNewAssignId', assignNew); // 🟩 nouveau toujours
+
+                   if (!isSameAssign) {
+                       localStorage.setItem('highlightOldAssignId', assignOld); // 🟨 ancien seulement si différent
+                   }
+
+                   localStorage.setItem('isSameAssignement', isSameAssign.toString()); // 🧠 logique
+                   localStorage.setItem('scrollTop', window.scrollY);
+                   localStorage.setItem('forceTaskExpanded', 'true');
+
+                   const activeTab = $('.nav-tabs .nav-link.active').attr('id');
+                   if (activeTab) {
+                       localStorage.setItem('activeTabId', activeTab);
+                   }
+
+                   location.reload();
+               },
+               error: function () {
+                   alert("❌ Erreur lors de la mise à jour !");
+               }
+           });
+
+        });
+
+
+
+        function refreshTaskTable() {
+            const projectId = $('#selectProject').val();
+            const weekDates = generateWeekDates();
+
+            // 👉 LOG de contrôle
+            console.log("📦 refreshTaskTable appelé avec :");
+            console.log("• projectId :", projectId);
+            console.log("• weekDates :", weekDates);
+
+            updateHeaderDates(weekDates);
+
+            // ⛔ Ne recharge pas si on vient de faire un remplacement avec forçage
+            const skipRefresh = localStorage.getItem('forceTaskExpanded') === 'true';
+            if (skipRefresh) {
+                console.log("⛔ Rechargement bloqué temporairement (forceTaskExpanded actif)");
+                return;
+            }
+
+            if (projectId) {
+                loadTasks(projectId, weekDates);
+            } else {
+                $('#taskBody').html('<tr><td colspan="23" class="text-center"></td></tr>');
+            }
+        }
+
+
+        // Charger les tâches du projet
+        function loadTasks(projectId, weekDates) {
+
+            console.log("📥 Appel de loadTasks avec :");
+            console.log("• projectId :", projectId);
+            console.log("• firstDate :", weekDates[0]);
+            console.log("• isWeekly :", $('#useWeeklyCalc').is(':checked'));
+
+            updateHeaderDates(weekDates);
+
+            const isWeekly = $('#useWeeklyCalc').is(':checked'); // récupère l’état de la checkbox
+            const firstDate = weekDates[0];                      // prend la première date uniquement
+
+            $('#taskBody').html($('#loadingIndicator')); // conserve le loader uniquement
+            $('#loadingIndicator').show();
+
+            $.ajax({
+                url: '/Projets/GetTasksByProject',
+                type: 'POST',
+                traditional: true,
+                data: {
+                    projectId: projectId,
+                    startDate: firstDate,
+                    isWeekly: isWeekly
+                },
+                success: function (data) {
+                    $('#taskBody').empty();
+                    $('#loadingIndicator').hide();
+
+                    if (!Array.isArray(data) || data.length === 0) {
+                        $('#taskBody').append('<tr><td colspan="23">Aucune tâche trouvée</td></tr>');
+                        return;
+                    }
+
+                    let taskRows = "";
+
+                    data.forEach(task => {
+                        taskRows += `<tr class="task-row" data-task="${task.task_id}" data-project="${task.project_id}">
+                                                    <td class="fixed-col-200">
+                                                        <button class="btn btn-sm btn-info toggle-task" data-task="${task.task_id}">+</button>
+                                                        ${task.task_name} (${task.task_number})
+                                                    </td>
+                                                    <td class="fixed-col-150"></td>
+                                                    <!-- heures reportées -->
+                                                    <td class="fixed-col-205"></td>
+                                                     ${weekDates.map((_, i) => {
+                                                         const totalHeure = task[`Totalheure${i + 1}_Task`] ?? 0;
+                                                         return `<td class="fixed-col-80 total-task-hour" data-week-index="${i + 1}">${formatHours(totalHeure)}</td>`;
+                                                     }).join('')}
+
+                                                  <td class="fixed-col-70">${formatHours(task.budget_de_base_Task)}</td>
+
+                                                    <td class="fixed-col-83 hplanifies-cell ${task.Budget_actuel_Task > task.budget_de_base_Task ? 'text-danger' : ''}">
+                                                        ${formatHours(task.Budget_actuel_Task)}
+                                                    </td>
+
+                                                    <td class="fixed-col-60 ${task.Cumul_task > task.budget_de_base_Task ? 'text-danger' : ''}">
+                                                       ${formatHours(task.Cumul_task)}
+                                                    </td>
+
+
+                                                    <td class="fixed-col-40 hpc-cell total-hpc-cell">${formatHours(task.HPC_Task)}</td>
+                                                    <td class="fixed-col-100">
+                                                        <button class="btn btn-outline-success btn-icon-xs add-employee" data-bs-toggle="tooltip" data-bs-placement="top" title="Ajouter" data-task="${task.task_id}" data-task-name="${task.task_name}">➕</button>
+
+                                                    </td>
+                                                </tr>`;
+
+                        if (task.Employees?.length > 0) {
+                            task.Employees.forEach(emp => {
+                                const cleanedName = emp.Employee_Name.replace(/\s*\(.*?\)\s*/g, '').trim();
+                                const cleanedBossname = emp.Bossname.replace(/\s*\(.*?\)\s*/g, '').trim();
+                                /*const isApproved = emp.is_approved === 1;*/
+                                const empisNoActive = emp.emp_is_active === 0;
+                                const cumul = emp.cumul || 0;
+
+                                let statusLabel = '';
+                                let statusColor = '';
+
+                                if (emp.is_approved === 1) {
+                                    statusLabel = 'Approuvé';
+                                    statusColor = 'btn-approved';
+                                } else if (emp.is_approved === 2) {
+                                    statusLabel = 'Ressource non planifiée';
+                                    statusColor = 'btn-unplanned';
+                                } else {
+                                    statusLabel = 'En attente d\'approbation';
+                                    statusColor = 'btn-pending';
+                                }
+
+
+                                const deleteBtn = (emp.is_approved === 1 || cumul > 0 || empisNoActive)
+                                    ? `<span data-bs-toggle="tooltip" title="Suppression désactivée"> <button class="btn btn-outline-danger btn-icon-xs" disabled>❌</button></span>`
+                                    : `<button class="btn btn-outline-danger btn-icon-xs delete-employee" data-bs-toggle="tooltip" title="Supprimer" data-assignement="${emp.id_assignement}">❌</button>`;
+
+                                const modifierBtn = (empisNoActive)
+                                    ? `<span data-bs-toggle="tooltip" title="Modification désactivée"> <button class="btn btn-outline-danger btn-icon-xs" disabled>✏</button></span>`
+                                    : `<button class="btn btn-outline-warning btn-icon-xs edit-employee" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier" data-assignement="${emp.id_assignement}">✏</button>`;
+
+                                const empNameLower = emp.Employee_Name.toLowerCase();
+                                const isInactive = empNameLower.includes('(inactif)');
+                                const hpcZero = parseFloat(emp.HPC) === 0;
+
+                                const disableClickClass = (isInactive && hpcZero) ? 'disabled-click' : '';
+                                const titleText = (isInactive && hpcZero)
+                                    ? 'Modification désactivée : employé inactif'
+                                    : 'Superviseur : ' + emp.Bossname;
+
+                                taskRows += `<tr class="employee-row" data-task="${task.task_id}" data-project="${task.project_id}" data-assignement="${emp.id_assignement}" style="display: none;">
+                                                            <td class="fixed-col-200"></td>
+                                                            <td class="fixed-col-150 editable employee-name clickable text-primary ${disableClickClass}"
+                                                            data-assignement="${emp.id_assignement}"
+                                                            data-approved="${emp.is_approved}"
+                                                            data-task-name="${task.task_name}"
+                                                            data-employee-number="${emp.Employee_Number}"
+                                                            data-employee-name="${emp.Employee_Name}"
+                                                            title="${titleText}"
+                                                            data-bs-toggle="tooltip"
+                                                            data-bs-placement="right">
+                                                            ${emp.Employee_Name}
+                                                        </td>
+
+                                                        <!-- Colonne Heures reportées avec 0 par défaut -->
+                                                            <td class="fixed-col-205 reported-cell">${emp.HeuresReportees}</td>
+                                                            ${weekDates.map((date, i) => {
+                                                            const heureValue = emp[`heure${i + 1}`] ?? 0;
+                                                            const heureId = emp[`heure${i + 1}_id`] ?? null;
+                                                                return `<td class="week-cell fixed-col-80" data-date="${date}" data-id="${heureId}">${heureValue}</td>`;
+                                                            }).join('')}
+
+                                                            <td class="fixed-col-70"> ${emp.budget_de_base}</td>
+                                                            <td class="fixed-col-83 hplanifies-cell" data-hplanifies="${emp.budget_actuel}">${emp.budget_actuel}</td>
+                                                            <td class="fixed-col-60" data-cumul="${emp.cumul}">${emp.cumul}</td>
+                                                            <td class="fixed-col-40  hpc-cell" data-hpc="${emp.HPC}">${emp.HPC}</td>
+                                                            <td class="fixed-col-100 action-buttons">
+                                                                 ${modifierBtn}
+                                                                 ${deleteBtn}
+                                                                <button class="btn btn-outline-primary btn-icon-xs open-comment-modal" data-bs-toggle="tooltip" data-bs-placement="top" title="Commentaires" data-assignement="${emp.id_assignement}">✉</button>
+                                                                <button class="btn ${statusColor} btn-icon-xs no-pointer info-button" data-bs-toggle="tooltip" data-bs-placement="top" title="${statusLabel}">🛈</button>
+
+
+                                                            </td>
+                                                        </tr>`;
+                            });
+                        }
+                    });
+
+                    $('#taskBody').html(taskRows);
+                    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                    tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
+                    attachToggleTaskEvents();
+                    attachActionEvents();
+
+                    // ✅ Restauration du projet/tâche après reload
+                    setTimeout(() => {
+                        const projectId = localStorage.getItem('expandProjectId');
+                        const taskId = localStorage.getItem('expandTaskId');
+                        const highlightNewId = localStorage.getItem('highlightNewAssignId');
+                        const highlightOldId = localStorage.getItem('highlightOldAssignId');
+                        const isSameAssign = localStorage.getItem('isSameAssignement') === 'true';
+                        const scrollTop = localStorage.getItem('scrollTop');
+                        const activeTabId = localStorage.getItem('activeTabId');
+
+                        console.log("🧩 Restauration localStorage après reload :");
+                        console.log("• projectId :", projectId);
+                        console.log("• taskId :", taskId);
+                        console.log("• highlightNewAssignId :", highlightNewId);
+                        console.log("• highlightOldAssignId :", highlightOldId);
+                        console.log("• isSameAssignement :", isSameAssign);
+
+                        if (projectId) {
+                            $(`.toggle-project[data-target*="${projectId}"]`).trigger('click');
+                        }
+
+                        if (taskId) {
+                            const $rows = $(`.employee-row[data-task="${taskId}"]`);
+                            const $toggleBtn = $(`.toggle-task[data-task="${taskId}"]`);
+
+                            if ($rows.length) {
+                                $rows.show(); // force ouverture
+                                if ($toggleBtn.length) {
+                                    $toggleBtn.text("-"); // bouton en mode déplié
+                                }
+                                console.log("✅ Tâche affichée :", taskId);
+                            }
+                        }
+
+                        // ✅ Surligne le nouvel assigné (vert)
+                        if (highlightNewId) {
+                            const $row = $(`.employee-row[data-assignement="${highlightNewId}"]`);
+                            if ($row.length) {
+                                $row.addClass('highlight-new');
+                                setTimeout(() => $row.removeClass('highlight-new'), 5000);
+                                console.log("🟩 Nouveau surligné :", highlightNewId);
+                            }
+                        }
+
+                        // ✅ Surligne l'ancien (jaune) uniquement si c'était un vrai remplacement
+                        if (!isSameAssign && highlightOldId) {
+                            const $oldRow = $(`.employee-row[data-assignement="${highlightOldId}"]`);
+                            if ($oldRow.length) {
+                                $oldRow.addClass('highlight-old');
+                                setTimeout(() => $oldRow.removeClass('highlight-old'), 5000);
+                                console.log("🟨 Ancien surligné :", highlightOldId);
+                            }
+                        }
+
+                        if (scrollTop !== null) window.scrollTo(0, parseInt(scrollTop));
+                        if (activeTabId) $(`#${activeTabId}`).tab('show');
+
+                        // ✅ Nettoyage des traces dans localStorage
+                        setTimeout(() => {
+                            localStorage.removeItem('expandProjectId');
+                            localStorage.removeItem('expandTaskId');
+                            localStorage.removeItem('highlightNewAssignId');
+                            localStorage.removeItem('highlightOldAssignId');
+                            localStorage.removeItem('isSameAssignement');
+                            localStorage.removeItem('scrollTop');
+                            localStorage.removeItem('activeTabId');
+                            localStorage.removeItem('forceTaskExpanded');
+                            console.log("🧹 Nettoyage localStorage effectué.");
+                        }, 500);
+                    }, 100);
+
+
+
+
+
+
+                },
+                error: function () {
+                    $('#loadingIndicator').hide();
+                   /* console.error("❌ Erreur AJAX !");*/
+                }
+            });
+        }
+
+
+        // Gestion des événements
+        function attachToggleTaskEvents() {
+            $(document).off("click", ".toggle-task").on("click", ".toggle-task", function () {
+                let taskId = $(this).data('task');
+                let employees = $(`.employee-row[data-task="${taskId}"]`);
+
+                // Vérifie si les employés de la tâche sont déjà visibles
+                let isVisible = employees.first().is(":visible");
+
+                const forceOpen = localStorage.getItem('forceTaskExpanded') === 'true';
+
+                if (isVisible && forceOpen) {
+                    console.log("⛔ Empêche fermeture de la tâche suite à ouverture forcée.");
+                    return;
+                }
+
+                if (isVisible) {
+                    // Si les employés sont affichés, les cacher
+                    employees.hide();
+                    $(this).text("+");
+                } else {
+                    // Puis ouvrir uniquement les employés de cette tâche
+                    employees.show();
+                    $(this).text("-");
+                }
+            });
+        }
+
+
+        // Gestion des événements
+        function attachActionEvents() {
+            // Bouton Ajouter
+            $(document).off("click", ".add-employee").on("click", ".add-employee", function () {
+                let taskId = $(this).data("task");
+                const taskName = $(this).data("task-name");
+
+                $('#modalTaskId').val(taskId);
+                $('#modalTaskName').text(`(à la tâche ${taskName})`);
+
+                const weekDates = generateWeekDates(); // pour pré-remplir les dates
+                openAddEmployeeModal(taskId, weekDates);
+            });
+
+            // Bouton Modifier
+            $(document).off("click", ".edit-employee").on("click", ".edit-employee", function () {
+                let idAssignement = $(this).data("assignement"); // Utiliser `data-assignement` pour cibler UNE SEULE ligne
+                editEmployee(idAssignement);
+            });
+
+            // Bouton Supprimer
+            $(document).off("click", ".delete-employee").on("click", ".delete-employee", function () {
+                let idAssignement = $(this).data("assignement"); // Utiliser `data-assignement`
+                deleteEmployee(idAssignement);
+            });
+        }
+
+
+        // Gestion des entêtes
+        function generateWeekDates() {
+            const selectedDate = $('#customStartDate').val();
+
+            let startDate;
+            if (selectedDate) {
+                const [yyyy, mm, dd] = selectedDate.split("-");
+                startDate = new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd)); // ✅ en local
+            } else {
+                startDate = new Date();
+            }
+
+            const weekDates = [];
+
+            // On recule jusqu’au samedi précédent ou actuel
+            const dayOfWeek = startDate.getDay(); // 0 = dimanche, 6 = samedi
+            const offset = (dayOfWeek + 1) % 7 + 1; // 🔄 recule jusqu’au samedi
+            const saturday = new Date(startDate);
+            saturday.setDate(startDate.getDate() - offset + 1); // décalage pour tomber sur samedi
+
+            for (let i = 0; i < 12; i++) {
+                const d = new Date(saturday);
+                d.setDate(saturday.getDate() + i * 7);
+
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+
+                weekDates.push(`${yyyy}-${mm}-${dd}`); // ✅ en local
+            }
+
+            return weekDates;
+        }
+
+
+
+
+
+        // Gestion des entêtes
+        function updateHeaderDates(weekDates) {
+            const headerRow = $('#header-row');
+            headerRow.find('.col-week').remove(); // supprime anciennes colonnes dates
+
+            let referenceTh = headerRow.find('.col-reporte'); // 🔄 insère après Heures reportées
+
+            weekDates.forEach(dateStr => {
+                const [year, month, day] = dateStr.split("-");
+                const dateObj = new Date(year, month - 1, day);
+                const formatted = `${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+
+                const th = $(`<th class="col-week week-header fixed-col-500" data-full-date="${dateStr}">${formatted}</th>`);
+                referenceTh.after(th);
+                referenceTh = th;
+            });
+        }
+
+
+
+        //function updateHeaderDates(weekDates) {
+        //    const headerRow = $('#header-row');
+        //    headerRow.find('.col-week').remove(); // nettoie anciens
+
+        //    let referenceTh = headerRow.find('.col-employe');
+        //    weekDates.forEach(date => {
+        //        const th = $(`<th class="col-week week-header fixed-col-500">${date}</th>`);
+        //        referenceTh.after(th);
+        //        referenceTh = th;
+        //    });
+        //}
+
+
+        // Modifier un employé
+        function editEmployee(idAssignement) {
+            const row = $(`.employee-row[data-assignement="${idAssignement}"]`);
+            if (row.hasClass("editing")) return;
+
+            // Ne désactive que les tooltips de la ligne modifiée
+            row.find('[data-bs-toggle="tooltip"]').each(function () {
+                const tip = bootstrap.Tooltip.getInstance(this);
+                if (tip) tip.dispose();
+                this.removeAttribute('aria-describedby');
+            });
+
+
+            row.addClass("editing");
+
+            const originalName = row.find(".employee-name").data("employee-name");
+            const originalTooltip = row.find(".employee-name").attr("title") || "";
+            row.data("original-tooltip", originalTooltip);
+
+
+            const originalApproval = parseInt(row.find(".employee-name").data("approved")) || 0;
+
+            // On lit la valeur VISIBLE (plus fiable)
+            const originalHPC = parseFloat(row.find("td[data-hpc]").text().trim().replace(",", ".")) || 0;
+            const originalHPlanifies = parseFloat(row.find("td[data-hplanifies]").text().trim().replace(",", ".")) || 0;
+
+            // Cumul d'origine (pas recalculé)
+            /*const originalCumul = parseFloat(row.find("td:eq(16)").text().replace(",", ".")) || 0;*/
+            const originalCumul = parseFloat(row.find("td[data-cumul]").text().replace(",", ".")) || 0;
+
+
+
+            // Dans editEmployee
+            const updatedHPCForTask = parseFloat(row.find(".calculated-hpc").text().trim().replace(",", ".")) || 0;
+            const updatedPlanifiesForTask = parseFloat(row.find(".calculated-hplanifiees").text().trim().replace(",", ".")) || 0;
+
+            // Tu peux les stocker dans `row.data()` pour les récupérer plus tard
+            row.data("hpc-task", updatedHPCForTask);
+            row.data("planifies-task", updatedPlanifiesForTask);
+
+
+            const originalValues = [];
+            row.find(".week-cell").each(function () {
+                originalValues.push($(this).text().trim().replace(',', '.') || "0");
+            });
+            row.data("original-values", originalValues);
+
+            const taskId = row.data("task");
+            const taskRow = $(`.task-row[data-task="${taskId}"]`);
+            //const originalTaskHPC = taskRow.find("td:eq(17)").text().trim();
+            const originalTaskHPC = taskRow.find(".hpc-cell").text().trim();
+
+            // Stocker tout dans row.data()
+            row.data({
+                "original-tooltip": originalTooltip,
+                "original-values": originalValues,
+                "hpc-task": parseFloat(row.find(".calculated-hpc").text().replace(",", ".")) || 0,
+                "planifies-task": parseFloat(row.find(".calculated-hplanifiees").text().replace(",", ".")) || 0
+            });
+
+            /*row.find("td:eq(1)").text(originalName);*/
+            row.find(".employee-name").text(originalName);
+
+
+            row.find(".week-cell").each(function (index, cell) {
+                const value = parseFloat(originalValues[index].replace(',', '.')).toString();
+                const heureId = $(cell).attr("data-id") || null;
+                $(cell).html(`<input type="number" class="form-control edit-week" value="${value}" min="0" step="any" data-week-id="${heureId}">`);
+            });
+
+            const actionCell = row.find("td.action-buttons");
+            const commentBtn = actionCell.find(".open-comment-modal").clone(true);
+            const infoBtn = actionCell.find(".info-button").clone(true);
+
+            actionCell.html(`
+                <button class="btn btn-success btn-icon-xs save-edit" data-bs-toggle="tooltip" title="Sauvegarder" data-assignement="${idAssignement}">💾</button>
+                <button class="btn btn-secondary btn-icon-xs cancel-edit" data-bs-toggle="tooltip" title="Annuler" data-assignement="${idAssignement}">❌</button>
+            `);
+
+
+            actionCell.append(commentBtn);
+            actionCell.append(infoBtn);
+
+            actionCell.find(".save-edit").click(() => saveEmployeeEdit(idAssignement));
+            actionCell.find(".cancel-edit").click(() =>
+                cancelEdit(row, originalName, originalHPlanifies, originalHPC, originalValues, originalTaskHPC, originalApproval, originalCumul)
+            );
+
+            actionCell.find('[data-bs-toggle="tooltip"]').each(function () {
+                new bootstrap.Tooltip(this);
+            });
+        }
+
+        // Sauvegarder un employé
+        function saveEmployeeEdit(idAssignement) {
+            const currentUserNumber = @Html.Raw(Json.Encode(ViewBag.UserNumber));
+            const currentUserName = @Html.Raw(Json.Encode(ViewBag.userName));
+            const row = $(`.employee-row[data-assignement="${idAssignement}"]`);
+
+            // Ne désactive que les tooltips de la ligne modifiée
+            row.find('[data-bs-toggle="tooltip"]').each(function () {
+                const tip = bootstrap.Tooltip.getInstance(this);
+                if (tip) tip.dispose();
+                this.removeAttribute('aria-describedby');
+            });
+
+
+            const taskId = row.data("task");
+            const taskRow = $(`.task-row[data-task="${taskId}"]`);
+
+
+            const newHPC = parseFloat(row.find(".calculated-hpc").text().trim().replace(",", ".")) || 0;
+            const newHPlanifies = parseFloat(row.find(".calculated-hplanifiees").text().trim().replace(",", ".")) || 0;
+
+            //const cumul = parseFloat(row.find("td:eq(16)").text().replace(",", ".")) || 0;
+            const cumul = parseFloat(row.find("td[data-cumul]").text().replace(",", ".")) || 0;
+
+            //const updatedHPCForTask = parseFloat(taskRow.find("td:eq(17)").text().trim().replace(",", ".")) || 0;
+            //const updatedPlanifiesForTask = parseFloat(taskRow.find("td:eq(15)").text().trim().replace(",", ".")) || 0;
+
+            const updatedHPCForTask = parseFloat(taskRow.find(".hpc-cell").text().trim().replace(",", ".")) || 0;
+            const updatedPlanifiesForTask = parseFloat(taskRow.find(".hplanifies-cell").text().trim().replace(",", ".")) || 0;
+
+            console.log("HPC task total envoyé :", updatedHPCForTask);
+            console.log("Heures Planifiées task total envoyé :", updatedPlanifiesForTask);
+
+
+            const weekData = [];
+            //const weekDates = $('#taskTable thead .week-header').map(function () {
+            //    return $(this).text().trim();
+            //}).get();
+
+            const weekDates = $('#taskTable thead .week-header').map(function () {
+                return $(this).attr('data-full-date');
+            }).get();
+
+            row.find(".edit-week").each(function (index) {
+                const rawValue = $(this).val().trim().replace(',', '.');
+                const value = parseFloat(rawValue) || 0;
+                const date = weekDates[index];
+                const heureId = $(this).data("week-id") || null;
+
+                if (date) {
+                    weekData.push({ date, hours: value, id: heureId });
+                }
+            });
+
+            console.log("Données envoyées avant UpdateEmployee :", weekData);
+
+            $.ajax({
+                url: '/Projets/UpdateEmployee',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    idAssignement: idAssignement,
+                    hpc: newHPC,
+                    HPlanifies: newHPlanifies,
+                    currentUserNumber,
+                    currentUserName,
+                    HPCTask: updatedHPCForTask,
+                    HPlanifiesTask: updatedPlanifiesForTask,
+                    weeks: weekData
+                }),
+                success: function (response) {
+                    if (response.success) {
+                        alert("Mise à jour réussie !");
+                        console.log("Données reçues après UpdateEmployee 2025-07-14 :", response);
+                        row.removeClass("editing");
+
+                        //$('#budgetHours').val(formatHours(response.HBudgeteesProjet));
+                        //$('#remainingHours').val(formatHours(response.HPCProjet));
+                        //$('#cumulativeHours').val(formatHours(response.HCumuleesProjet));
+                        //$('#projectedHours').val(formatHours(response.HProjeteesProjet));
+
+                        // Mise à jour des champs projet + couleurs
+                        updateProjectHeaderFields(response);
+
+
+                        let statusLabel = '';
+                        let statusColor = '';
+
+                        if (response.isApproved === 1) {
+                            statusLabel = 'Approuvé';
+                            statusColor = 'btn-approved';
+                        } else if (response.isApproved === 2) {
+                            statusLabel = 'Ressource non planifiée';
+                            statusColor = 'btn-unplanned';
+                        } else {
+                            statusLabel = 'En attente d\'approbation';
+                            statusColor = 'btn-pending';
+                        }
+
+                        console.log("Données reçues après UpdateEmployee statusLabel :", response.isApproved );
+                        console.log("Données reçues après UpdateEmployee statusColor :", statusColor);
+                        const deleteBtn = (response.isApproved || cumul > 0)
+                            ? `<span data-bs-toggle="tooltip" title="Suppression désactivée"> <button class="btn btn-outline-danger btn-icon-xs" disabled>❌</button></span>`
+                            : `<button class="btn btn-outline-danger btn-icon-xs delete-employee" data-bs-toggle="tooltip" title="Supprimer" data-assignement="${idAssignement}">❌</button>`;
+
+                        // MAJ nom + tooltip
+                        const cleanedBossname = response.Bossname?.replace(/\s*\(.*?\)\s*/g, '').trim() || '';
+                        /*const nameCell = row.find("td:eq(1)");*/
+                        const nameCell = row.find(".employee-name");
+                        nameCell
+                            .addClass("fixed-col-150 editable employee-name clickable text-primary text-decoration-underline")
+                            .attr("title", "Superviseur : " + cleanedBossname)
+                            .attr("data-bs-toggle", "tooltip")
+                            .attr("data-bs-placement", "right");
+
+                        new bootstrap.Tooltip(nameCell[0]);
+
+
+                        console.log("HPC reçu côté JS :", response.hpc);
+                        // MAJ cellules texte HPC et planifié
+                        row.find(".hplanifies-cell").text(formatHours(response.HPlanifies)).attr("data-hplanifies", response.HPlanifies);
+                        row.find(".hpc-cell").text(formatHours(response.hpc)).attr("data-hpc", response.hpc);
+                        // MAJ cumul (inchangé)
+                        row.find("td[data-cumul]").text(formatHours(cumul)).attr("data-cumul", cumul);
+
+
+                        // MAJ semaines
+                        if (Array.isArray(response.weeks)) {
+                            // 1. Crée un dictionnaire des heures par date
+                            const hoursByDate = {};
+                            response.weeks.forEach(w => {
+                                const formattedDate = new Date(w.date).toISOString().split('T')[0];
+                                hoursByDate[formattedDate] = { hours: w.hours, id: w.id ?? '' };
+                            });
+
+                            // 2. Parcours toutes les cellules .week-cell
+                            row.find('.week-cell').each(function () {
+                                const $cell = $(this);
+                                const date = $cell.data('date');
+
+                                if (hoursByDate[date]) {
+                                    $cell.text(hoursByDate[date].hours);
+                                    $cell.attr('data-id', hoursByDate[date].id);
+                                } else {
+                                    // Pas de valeur retournée pour cette date → on garde le texte existant ou vide
+                                    const currentValue = $cell.find('input').val() || '0';
+                                    $cell.text(currentValue);
+                                }
+                            });
+                        }
+
+                        console.log("HPCTask reçu côté JS :", response.HPCTask);
+                        // Met à jour la ligne tâche (parent)
+                        //taskRow.find("td:eq(15)").text(response.HPlanifiesTask.toFixed(2));
+                        //taskRow.find("td:eq(17)").text(response.HPCTask.toFixed(2));
+
+                        taskRow.find(".hplanifies-cell").text(formatHours(response.HPlanifiesTask));
+                        taskRow.find(".hpc-cell").text(formatHours(response.HPCTask));
+
+                        const actionCell = row.find("td.action-buttons");
+                        actionCell.html(`
+                            <button class="btn btn-outline-warning btn-icon-xs edit-employee" data-bs-toggle="tooltip" title="Modifier" data-assignement="${idAssignement}">✏</button>
+                             ${deleteBtn}
+                            <button class="btn btn-outline-primary btn-icon-xs open-comment-modal" data-bs-toggle="tooltip" title="Commentaires" data-assignement="${idAssignement}">✉</button>
+                            <button class="btn ${statusColor} btn-icon-xs no-pointer" data-bs-toggle="tooltip" title="${statusLabel}" data-assignement="${idAssignement}">🛈</button>
+                        `);
+
+                        actionCell.find(".edit-employee").click(() => editEmployee(idAssignement));
+                        actionCell.find(".delete-employee").click(() => deleteEmployee(idAssignement));
+                        actionCell.find('[data-bs-toggle="tooltip"]').each(function () {
+                            new bootstrap.Tooltip(this);
+                        });
+
+                        // Recalcul dynamique des totaux par semaine pour la tâche
+                        updateTaskTotalHours(taskId);
+
+
+
+                    } else {
+                        alert("Erreur : " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("Erreur de mise à jour de saveEmployeeEdit !");
+                }
+            });
+        }
+
+        function updateTaskTotalHours(taskId) {
+            const taskRow = $(`.task-row[data-task="${taskId}"]`);
+            const weekCells = taskRow.find("td.total-task-hour");
+            const totalWeeks = weekCells.length;
+
+            const weekTotals = Array(totalWeeks).fill(0);
+
+            // Additionne les heures de toutes les lignes employé
+            $(`.employee-row[data-task="${taskId}"]`).each(function () {
+                $(this).find(".week-cell").each(function (index) {
+                    const value = parseFloat($(this).text().replace(",", ".")) || 0;
+                    weekTotals[index] += value;
+                });
+            });
+
+            // Met à jour la ligne tâche
+            weekCells.each(function (index) {
+                $(this).text(formatHours(weekTotals[index]));
+
+            });
+        }
+
+
+        // Annuler les modifications
+        function cancelEdit(row, originalName, originalHPlanifies, originalHPC, originalValues, originalTaskHPC, originalApproval, originalCumul) {
+            row.removeClass("editing");
+
+            const idAssignement = row.data("assignement");
+            const taskId = row.data("task");
+
+
+            // Restauration de l'infobulle et du nom complet
+            const originalTooltip = row.data("original-tooltip") || "";
+            const originalEmpNum = row.find('.employee-name').data('employee-number') || "";
+            const taskName = row.find('.employee-name').data('task-name') || "";
+
+            // Détruire le tooltip existant proprement avant de remplacer
+            // Nettoie tooltip existant
+            const nameCell = row.find("td:eq(1)");
+            const tip = bootstrap.Tooltip.getInstance(nameCell[0]);
+            if (tip) tip.dispose();
+
+            // Applique les attributs
+            nameCell
+                .removeAttr("aria-describedby")
+                .removeClass()
+                .addClass("fixed-col-150 editable employee-name clickable text-primary text-decoration-underline")
+                .attr({
+                    title: originalTooltip,
+                    "data-bs-toggle": "tooltip",
+                    "data-bs-placement": "right",
+                    "data-assignement": idAssignement,
+                    "data-task-name": taskName,
+                    "data-employee-number": originalEmpNum,
+                    "data-employee-name": originalName
+                })
+                .text(originalName);
+
+            // Initialiser le tooltip avec un léger délai
+            setTimeout(() => {
+                new bootstrap.Tooltip(nameCell[0]);
+            }, 0);
+
+
+
+
+
+            // Restaure les contenus
+            //row.find("td:eq(15)").text(originalHPlanifies);
+            //row.find("td:eq(17)").text(originalHPC);
+            //row.find("td:eq(16)").text(originalCumul.toFixed(2)).attr("data-cumul", originalCumul.toFixed(2));
+            row.find(".hplanifies-cell").text(formatHours(originalHPlanifies));
+            row.find(".hpc-cell").text(formatHours(originalHPC));
+            row.find("td[data-cumul]").text(formatHours(originalCumul)).attr("data-cumul", originalCumul);
+
+
+
+            row.find(".week-cell").each((index, cell) => {
+                $(cell).html(originalValues[index]);
+            });
+
+            // Restaure la tâche parente
+            const taskRow = $(`.task-row[data-task="${taskId}"]`);
+            /*taskRow.find("td:eq(17)").text(originalTaskHPC);*/
+            taskRow.find(".hpc-cell").text(originalTaskHPC);
+
+            let statusLabel = '';
+            let statusColor = '';
+
+            if (originalApproval === 1) {
+                statusLabel = 'Approuvé';
+                statusColor = 'btn-approved';
+            } else if (originalApproval === 2) {
+                statusLabel = 'Ressource non planifiée';
+                statusColor = 'btn-unplanned';
+            } else {
+                statusLabel = 'En attente d\'approbation';
+                statusColor = 'btn-pending';
+            }
+
+
+            const deleteBtn = (originalApproval === 1 || originalCumul > 0)
+                ? `<span data-bs-toggle="tooltip" title="Suppression désactivée"> <button class="btn btn-outline-danger btn-icon-xs" disabled>❌</button></span>`
+                : `<button class="btn btn-outline-danger btn-icon-xs delete-employee" data-bs-toggle="tooltip" title="Supprimer" data-assignement="${idAssignement}">❌</button>`;
+
+            // Supprimer les tooltips existants
+            row.find('[data-bs-toggle="tooltip"]').each(function () {
+                try {
+                    const tip = bootstrap.Tooltip.getInstance(this);
+                    if (tip) tip.dispose(); // plus sûr que .hide()
+                } catch (e) {
+                    console.warn("Erreur tooltip :", e);
+                }
+            });
+
+            // Réécriture des boutons
+            const actionCell = row.find("td.action-buttons");
+
+            actionCell.html(`
+                    <button class="btn btn-outline-warning btn-icon-xs edit-employee" data-bs-toggle="tooltip" title="Modifier" data-assignement="${idAssignement}">✏</button>
+                    ${deleteBtn}
+                    <button class="btn btn-outline-primary btn-icon-xs open-comment-modal" data-bs-toggle="tooltip" title="Commentaires" data-assignement="${idAssignement}">✉</button>
+                    <button class="btn ${statusColor} btn-icon-xs no-pointer" data-bs-toggle="tooltip" title="${statusLabel}" data-assignement="${idAssignement}">🛈</button>
+                `);
+
+            // Réassocie les événements
+            actionCell.find(".edit-employee").click(() => editEmployee(idAssignement));
+            actionCell.find(".delete-employee").click(() => deleteEmployee(idAssignement));
+
+            // Réinitialiser les tooltips
+            actionCell.find('[data-bs-toggle="tooltip"]').each(function () {
+                new bootstrap.Tooltip(this);
+            });
+        }
+
+        // Supprimer un employé
+        function deleteEmployee(idAssignement) {
+            if (confirm("Voulez-vous vraiment supprimer cet employé ?")) {
+                $.ajax({
+                    url: '/Projets/DeleteEmployee',
+                    type: 'POST',
+                    data: { idAssignement: idAssignement },
+                    success: function (response) {
+                        alert("Employé supprimé !");
+
+                        //$('#budgetHours').val(formatHours(response.HBudgeteesProjet));
+                        //$('#remainingHours').val(formatHours(response.HPCProjet));
+                        //$('#cumulativeHours').val(formatHours(response.HCumuleesProjet));
+                        //$('#projectedHours').val(formatHours(response.HProjeteesProjet));
+
+                        // Mise à jour des champs projet + couleurs
+                        updateProjectHeaderFields(response);
+
+                        // 1. Trouver la ligne employé
+                        const row = $(`.employee-row[data-assignement="${idAssignement}"]`);
+                        const taskId = row.data("task");
+                        const taskRow = $(`.task-row[data-task="${taskId}"]`);
+
+                        // 2. Supprimer cette ligne
+                        row.remove();
+
+                        // 3. Vérifier s'il reste d'autres employés sous cette tâche
+                        const remainingEmployees = $(`.employee-row[data-task="${taskId}"]`);
+
+                        if (remainingEmployees.length === 0) {
+                            taskRow.after(`
+                                                    <tr class="employee-row" data-task="${taskId}">
+                                                        <td></td>
+                                                        <td>Aucun employé assigné</td>
+                                                        ${'<td>0</td>'.repeat(12)}
+                                                        <td></td>
+                                                    </tr>
+                                                `);
+                        }
+                        // Met à jour les totaux de la tâche parente
+                        //taskRow.find("td:eq(15)").text(response.HPlanifiesTask.toFixed(2)); // Heures planifiées
+                        //taskRow.find("td:eq(17)").text(response.HPCTask.toFixed(2)); // HPC
+
+                        taskRow.find(".hplanifies-cell").text(formatHours(response.HPlanifiesTask));
+                        taskRow.find(".hpc-cell").text(formatHours(response.HPCTask));
+
+
+
+                    },
+                    error: function () {
+                        alert("Erreur lors de la suppression !");
+                    }
+                });
+            }
+        }
+
+
+        function openAddEmployeeModal(taskId, weekDates) {
+            const projectId = $('#selectProject').val();
+
+            $('#modalTaskId').val(taskId);
+            $('#modalProjectId').val(projectId);
+            $('#selectEmpNumberName').val('');
+            $('#selectEmpJobTitle').val('');
+            $('#addEmployeeComment').val('');
+
+
+            // Désactive le bouton dès l'ouverture
+            $('#btnCheckDisponibilities').prop('disabled', true);
+            $('#modal-disclaimer-add').hide(); // et cache le message au cas où
+
+            let empnum = 1;
+
+            // Charger les selects employés
+            loadEmployeeSelects(empnum,taskId);
+
+            // Mettre à jour le titre dynamiquement
+            const isWeekly = $('#useWeeklyCalc').is(':checked');
+            const title = isWeekly ? 'Dates par jour' : 'Dates par semaine';
+            $('#modal-week-title').text(title);
+
+            const weekContainer = $('#modal-week-fields');
+            weekContainer.empty();
+
+            weekDates.forEach(date => {
+                weekContainer.append(`
+                        <div class="row mb-2 align-items-center">
+                            <div class="col-4">
+                                <span class="form-control-plaintext">${date}</span>
+                            </div>
+                            <div class="col-4">
+                                <input type="text" class="form-control week-info" data-date="${date}" readonly value="0">
+                            </div>
+                            <div class="col-4 d-flex align-items-center">
+                                <input type="number" class="form-control week-value me-2" data-date="${date}" value="0" min="0" step="any">
+                                <span>Heures</span>
+                            </div>
+                        </div>
+                    `);
+            });
+
+            const modal = new bootstrap.Modal(document.getElementById('addEmployeeModal'));
+            modal.show();
+
+            setTimeout(() => {
+                updateCheckDispoButtonStateAdd();
+            }, 300);
+        }
+
+
+        function loadEmployeeSelects(empnum, taskId) {
+            $.ajax({
+                url: '/Projets/GetEmpJobTitleOptions',
+                type: 'GET',
+                data: {
+                    empNumber: empnum,
+                    taskid: taskId
+                },
+                success: function (data) {
+
+                    const $names = $('#selectEmpNumberName');
+                    const $titles = $('#selectEmpJobTitle');
+
+                    // Vide les anciens
+                    $names.empty().append('<option></option>');
+                    $titles.empty().append('<option></option>');
+
+                    // Remplir employés
+                    data.EmployeeOption.forEach(emp => {
+                        $names.append(`<option value="${emp.EmpNum}">${emp.EmpName}</option>`);
+                    });
+
+                    // Remplir titres
+                    data.JobTitleOption.forEach(job => {
+                        $titles.append(`<option value="${job.JobTitleNum}">${job.JobTitleName}</option>`);
+                    });
+
+                    setTimeout(() => {
+                        $names.val(null).trigger('change');
+                        $titles.val(null).trigger('change');
+                        updateCheckDispoButtonStateAdd();
+                    }, 100);
+                },
+                error: function () {
+                    alert("❌ Erreur lors du chargement des options d'employé");
+                }
+            });
+        }
+
+
+        function loadEmployeeSelectsModify(empNumber, taskid, projectId) {
+            $.ajax({
+                url: '/Projets/GetEmpJobTitleOptions',
+                type: 'GET',
+                data: {
+                    empNumber: empNumber,
+                    taskid: taskid
+                },
+                success: function (data) {
+                    const $names = $('#replaceEmpNumberName');
+                    const $titles = $('#replaceEmpJobTitle');
+
+                    // Supprimer select2 s’il existe
+                    if ($names.hasClass("select2-hidden-accessible")) $names.select2('destroy');
+                    if ($titles.hasClass("select2-hidden-accessible")) $titles.select2('destroy');
+
+                    $names.empty().append('<option></option>');
+                    $titles.empty().append('<option></option>');
+
+                    let foundInNames = false;
+                    let foundInTitles = false;
+
+                    // Rechercher et créer option sélectionnée (employés)
+                    data.EmployeeOption.forEach(emp => {
+                        const isMatch = parseInt(emp.EmpNum) === parseInt(empNumber);
+                        const option = new Option(emp.EmpName, emp.EmpNum, false, isMatch);
+                        $names.append(option);
+                        if (isMatch) foundInNames = true;
+                    });
+
+                    // Titres
+                    data.JobTitleOption.forEach(job => {
+                        const isMatch = parseInt(job.JobTitleNum) === parseInt(empNumber);
+                        const option = new Option(job.JobTitleName, job.JobTitleNum, false, isMatch);
+                        $titles.append(option);
+                        if (isMatch) foundInTitles = true;
+                    });
+
+                    // Réinitialiser Select2
+                    $names.select2({ placeholder: "Sélectionner un nom", allowClear: true, dropdownParent: $('#replaceEmployeeModal') });
+                    $titles.select2({ placeholder: "Sélectionner un titre", allowClear: true, dropdownParent: $('#replaceEmployeeModal') });
+
+
+                    if (parseInt(projectId) === 100000) {
+                        console.log("🔒 Champs désactivés car projectId == 100000");
+                        $names.prop('disabled', true);
+                        $titles.prop('disabled', true);
+                    }
+
+                    // ✅ MAJ état du bouton et message après chargement complet
+                    setTimeout(updateCheckDispoButtonState, 0);
+
+                    // Log pour debug
+                    //console.log("EmpNumber reçu :", empNumber);
+                    //console.log("Trouvé dans noms :", foundInNames);
+                    //console.log("Trouvé dans titres :", foundInTitles);
+                },
+                error: function () {
+                    alert("❌ Erreur lors du chargement des options d'employé");
+                }
+            });
+            }
+
+        $(document).on('click', '.open-comment-modal', function () {
+            const assignId = $(this).data("assignement");
+
+            const row = $(`.employee-row[data-assignement="${assignId}"]`);
+
+            const empNum = row.find('.employee-name').data("employee-number");
+            const empName = row.find('.employee-name').data("employee-name");
+
+            $('#commentAssignId').val(assignId);
+            $('#commentEmpNum').val(empNum);
+            $('#commentEmpName').text(`${empName}`);
+            $('#newCommentInput').val('');
+            $('#commentHistory').val('Chargement...');
+
+            // Appel AJAX pour charger l’historique
+
+            $.ajax({
+                url: '/Projets/GetCommentHistory',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    assignmentId: assignId
+
+                }),
+                success: function (data) {
+                    $('#commentHistory').val(data.history ?? "Aucun commentaire précédent.");
+                },
+                error: function () {
+                    $('#commentHistory').val("Erreur lors du chargement de l’historique.");
+                }
+            });
+
+            const modal = new bootstrap.Modal(document.getElementById('commentModal'));
+            modal.show();
+        });
+
+        $('#saveCommentBtn').on('click', function () {
+            const assignId = $('#commentAssignId').val();
+            const comment = $('#newCommentInput').val().trim();
+            const currentUserName = @Html.Raw(Json.Encode(ViewBag.userName));
+
+            if (comment === '') {
+                //alert("Veuillez écrire un commentaire.");
+                // fermer le modal sans rien sauvegarder
+                bootstrap.Modal.getInstance(document.getElementById('commentModal')).hide();
+                return;
+            }
+
+            $.ajax({
+                url: '/Projets/SaveComment',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    assignmentId: assignId,
+                    comment: comment,
+                    UserName: currentUserName
+                }),
+                success: function () {
+                    alert("Commentaire sauvegardé !");
+                    document.activeElement?.blur();
+                    bootstrap.Modal.getInstance(document.getElementById('commentModal')).hide();
+                },
+                error: function () {
+                    alert("❌ Erreur lors de la sauvegarde.");
+                }
+            });
+        });
+
+        function updateCheckDispoButtonState() {
+            const hasEmp = $('#replaceEmpNumberName').val();
+            const hasTitle = $('#replaceEmpJobTitle').val();
+
+            const isTitleSelectedOnly = !!hasTitle && !hasEmp;
+
+            $('#btnCheckDisponibilitiesModify').prop('disabled', isTitleSelectedOnly);
+
+            // Afficher ou masquer le message selon la sélection
+            if (isTitleSelectedOnly) {
+                $('#modal-disclaimer-replace').show();
+            } else {
+                $('#modal-disclaimer-replace').hide();
+            }
+
+            // Remet à zéro uniquement les champs readonly (grisés)
+            resetReadonlyDisponibilites('#replaceEmployeeModal');
+
+        }
+
+        $('#replaceEmpNumberName, #replaceEmpJobTitle').on('change', updateCheckDispoButtonState);
+
+
+        function updateCheckDispoButtonStateAdd() {
+            const empVal = $('#selectEmpNumberName').val();
+            const titleVal = $('#selectEmpJobTitle').val();
+
+            const isEmpSelected = !!empVal;
+            const isTitleSelected = !!titleVal;
+
+            const shouldDisable = !isEmpSelected;
+
+            $('#btnCheckDisponibilities').prop('disabled', shouldDisable);
+            $('#modal-disclaimer-add').toggle(isTitleSelected && !isEmpSelected);
+            $('.week-info').prop('disabled', shouldDisable);
+
+            // Remet à zéro uniquement les champs readonly (grisés)
+            resetReadonlyDisponibilites('#addEmployeeModal');
+
+        }
+
+        $('#selectEmpNumberName, #selectEmpJobTitle').on('change', updateCheckDispoButtonStateAdd);
+
+        function resetReadonlyDisponibilites(modalId) {
+            $(`${modalId} .week-info[readonly]`).each(function () {
+                $(this).val("0");
+            });
+        }
+
+
+
+        function formatHours(value)
+        {
+            const num = parseFloat(value);
+            if (isNaN(num)) return "0";
+            return Number.isInteger(num) ? num.toString() : num.toFixed(2);
+        }
+
+        function updateProjectHeaderFields(response) {
+            const budget = parseFloat(response.HBudgeteesProjet) || 0;
+            const restant = parseFloat(response.HPCProjet) || 0;
+            const cumulees = parseFloat(response.HCumuleesProjet) || 0;
+            const projetees = parseFloat(response.HProjeteesProjet) || 0;
+
+            // MAJ des champs
+            $('#budgetHours').val(formatHours(budget));
+            $('#remainingHours').val(formatHours(restant));
+            $('#cumulativeHours').val(formatHours(cumulees));
+            $('#projectedHours').val(formatHours(projetees));
+
+            // Comparaisons
+            const $remaining = $('#remainingHours');
+            const $cumulees = $('#cumulativeHours');
+            const $projetees = $('#projectedHours');
+
+            // Reset toutes les classes/couleurs
+            $remaining.css('color', '');
+            $cumulees.removeClass('text-danger');
+            $projetees.removeClass('text-danger');
+
+            // HPC (restant) en rouge si > budget
+            if (restant > budget) {
+                $remaining.css('color', 'red');
+            }
+
+            // Cumul en rouge si > budget
+            if (cumulees > budget) {
+                $cumulees.addClass('text-danger');
+            }
+
+            // Projetées en rouge si > budget
+            if (projetees > budget) {
+                $projetees.addClass('text-danger');
+            }
+        }
+
+    </script>
+
+</body>
+
+
+
